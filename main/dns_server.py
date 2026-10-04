@@ -219,7 +219,6 @@ class DNSServer:
     async def flash(self, color, duration_ms=1):
         self.led[0] = color
         self.led.write()
-        await asyncio.sleep_ms(duration_ms)
         self.led[0] = (0,0,0)
         self.led.write()
 
