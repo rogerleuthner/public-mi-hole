@@ -6,8 +6,6 @@ import config
 import network
 from config import DEVICE_NAME, STATIC_IP
 
-assert STATIC_IP is not None
-
 class WiFi:
     def __init__(self):        
         network.hostname(DEVICE_NAME);
