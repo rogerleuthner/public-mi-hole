@@ -516,3 +516,80 @@ button {
       repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Blocklist updater */
+
+.updater .body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  font-size: 0.82rem;
+}
+
+.updater .body p {
+  margin: 0;
+}
+
+.updater .body label:not(.row) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.updater .body label:has(textarea) {
+  width: 100%;
+}
+
+.updater textarea,
+.updater select {
+  border: 1px solid #263b52;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #dce8f5;
+  background: #081321;
+  font: 0.78rem "SFMono-Regular", Consolas, monospace;
+}
+
+.updater textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.updater .row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.updater .button.primary {
+  border-color: #2f6fb0;
+  background: #16406a;
+}
+
+.updater .button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.updater .warn {
+  color: #fde68a;
+}
+
+.updater progress {
+  width: 100%;
+  accent-color: #46a7ff;
+}
+
+.updater .config-grid strong {
+  overflow-wrap: anywhere;
+}
+
+a.button {
+  text-decoration: none;
+  font-size: 0.85rem;
+}

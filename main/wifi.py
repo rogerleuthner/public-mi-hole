@@ -9,8 +9,9 @@ from config import DEVICE_NAME, STATIC_IP
 assert STATIC_IP is not None
 
 class WiFi:
-    def __init__(self):
-        self.wlan = network.WLAN(network.WLAN.IF_STA)
+    def __init__(self):        
+        network.hostname(DEVICE_NAME);
+        self.wlan = network.WLAN(network.WLAN.IF_STA)    
         self.wlan.active(True)
 
     def connect(self, timeout_ms=15000):
@@ -22,7 +23,6 @@ class WiFi:
         print("Wi-Fi: configuring")
 
         self.wlan.config(reconnects=3)
-        self.wlan.config(hostname=DEVICE_NAME)
 
         # Set static network configuration BEFORE connecting.
         self.wlan.ifconfig((

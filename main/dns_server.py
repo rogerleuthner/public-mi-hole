@@ -2,9 +2,11 @@
 
 """Asynchronous DNS filtering server."""
 
+import asyncio
 import socket
 import time
 
+import neopixel
 import uasyncio
 from config import (
     DATABASE,
@@ -15,8 +17,6 @@ from config import (
 from dns_database.dnsd import DNSDatabase
 from dns_stats import DNSStats
 from machine import Pin
-import neopixel
-import asyncio
 
 BUFFER_SIZE = 1536
 TIMEOUT_MS = 2000

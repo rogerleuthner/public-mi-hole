@@ -115,6 +115,23 @@ Note that the blocklist must contain one unembellished name per line before proc
 
 ---
 
+### Updating the database from a web browser
+
+The dashboard includes a blocklist updater (<strong>Update blocklist</strong> button) that downloads one or more lists, builds <code>dns.db</code> in the browser and installs it on the ESP32-S3 over USB. No manual list editing, Python or <code>mpremote</code> is needed.
+
+    cd dashboard
+    npm install
+    npm run dev        # then open http://localhost:5173
+
+- Requires desktop Chrome or Edge (Web Serial API), on <code>localhost</code> or HTTPS. Other browsers can still build and save <code>dns.db</code>.
+- The default list is HaGeZi Multi ULTIMATE: <code>https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/ultimate-onlydomains.txt</code>. URLs are editable; the host must allow cross-origin requests, otherwise select a downloaded file.
+- Accepted formats: plain domains, <code>*.domain</code>, hosts, <code>||domain^</code> and dnsmasq. Allow rules, rules with options and single-label names are rejected and counted.
+- Close <code>mpremote</code> or any serial monitor first. DNS is offline while the board is being updated.
+- The upload is verified by SHA-256 and a test lookup. If flash cannot hold two copies, the app asks before deleting the old database.
+- <code>dashboard/src/updater/dnsdb.ts</code> mirrors <code>dns_build.py</code> byte for byte. Change them together.
+
+---
+
 ## API
 
 The ESP32 exposes a small HTTP/JSON API intended specifically for the dashboard.
