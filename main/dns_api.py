@@ -12,8 +12,7 @@ import machine
 import network
 import uasyncio
 import ujson
-
-HTTP_PORT = 80
+from config import HTTP_PORT
 
 MAX_REQUEST_LINE = 512
 MAX_HEADERS = 2048

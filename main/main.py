@@ -5,6 +5,7 @@
 import gc
 
 import uasyncio
+from config import HTTP_PORT
 from dns_api import DNSAPI
 from dns_server import create_dns_server
 from wifi import WiFi

@@ -31,6 +31,8 @@ STATIC_IP = StaticIP(
 assert STATIC_IP is not None
 
 DNS_PORT = 53
+# monitoring/configuring app runs on port
+HTTP_PORT = 80
 
 DATABASE = "dns_database/dns.db"
 DATABASE_CACHE_SIZE = 1024
