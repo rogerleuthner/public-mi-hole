@@ -2,6 +2,7 @@
 
 import type {
   ActivityResponse,
+  FilterSettings,
   Config,
   RankedResponse,
   SbcInfo,
@@ -83,4 +84,37 @@ export async function resetStats(): Promise<void> {
       `Reset failed: ${response.status}`
     );
   }
+}
+
+export function getFilter(): Promise<FilterSettings> {
+  return get<FilterSettings>('/api/filter');
+}
+
+export async function saveFilter(
+  settings: FilterSettings,
+  token: string
+): Promise<FilterSettings> {
+  const response = await fetch('/api/filter', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Admin-Token': token
+    },
+    body: JSON.stringify({
+      mode: settings.mode,
+      allow: settings.allow,
+      devices: settings.devices
+    })
+  });
+
+  if (!response.ok) {
+    const problem = await response.json().catch(() => ({}));
+    throw new Error(
+      response.status === 401
+        ? 'Wrong admin token'
+        : `Save failed: ${problem.detail ?? problem.error ?? response.status}`
+    );
+  }
+
+  return response.json() as Promise<FilterSettings>;
 }

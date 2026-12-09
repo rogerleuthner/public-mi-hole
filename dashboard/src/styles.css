@@ -593,3 +593,81 @@ a.button {
   text-decoration: none;
   font-size: 0.85rem;
 }
+
+/* Filtering page */
+
+.filtering input,
+.filtering select {
+  min-height: 40px;
+  border: 1px solid #35506d;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #dce8f5;
+  background: #081321;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.filtering .body {
+  padding: 12px 20px 16px;
+  font-size: 0.82rem;
+}
+
+.filtering .button.primary {
+  border-color: #2f6fb0;
+  background: #16406a;
+}
+
+.filtering .button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.filtering .save-state {
+  min-height: 24px;
+  color: #fde68a;
+  font-size: 0.82rem;
+}
+
+.filtering .mode-choices,
+.filtering .list-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.filtering .mode-choice {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.filtering .mode-choice[aria-pressed="true"] {
+  border-color: #46a7ff;
+  background: #12304f;
+}
+
+.filtering .warn {
+  width: 100%;
+  margin: 0;
+  color: #fde68a;
+}
+
+.filtering .list-row {
+  padding: 8px 0;
+  border-top: 1px solid #182b40;
+}
+
+.filtering .grow {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.filtering .grow input {
+  display: block;
+  width: 100%;
+}

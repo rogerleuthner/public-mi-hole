@@ -81,3 +81,17 @@ export interface Throughput {
   http_bytes_sent_total: number;
   http_bytes_sent_per_sec: number | null;
 }
+
+export type FilterMode = 'blocklist' | 'allowlist';
+
+export interface DeviceSettings {
+  name?: string;
+  mode?: FilterMode;
+}
+
+export interface FilterSettings {
+  mode: FilterMode;
+  allow: string[];
+  devices: Record<string, DeviceSettings>;
+  writable?: boolean;
+}

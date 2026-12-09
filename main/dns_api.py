@@ -7,6 +7,7 @@ import os
 import sys
 import time
 
+import config
 import esp32
 import machine
 import network
@@ -16,6 +17,8 @@ from config import HTTP_PORT
 
 MAX_REQUEST_LINE = 512
 MAX_HEADERS = 2048
+MAX_BODY = 32768
+BODY_TIMEOUT_S = 5
 
 class DNSAPI:
     """Minimal HTTP API for Mi-Hole telemetry."""
@@ -127,6 +130,7 @@ class DNSAPI:
                 return
 
             header_bytes = 0
+            headers = {}
 
             while True:
                 line = await reader.readline()
@@ -151,6 +155,12 @@ class DNSAPI:
                     b"\n",
                 ):
                     break
+
+                name, _, value = line.partition(b":")
+                name = name.strip().lower()
+
+                if name in (b"content-length", b"x-admin-token"):
+                    headers[name] = value.strip()
 
             if method == "OPTIONS":
                 await self._send_empty(
@@ -337,6 +347,26 @@ class DNSAPI:
                 return
 
             # ----------------------------------------------------
+            # Filter settings
+            # ----------------------------------------------------
+
+            if path == "/api/filter" and method == "GET":
+                await self._send_json(
+                    writer,
+                    200,
+                    self._filter_snapshot(),
+                )
+                return
+
+            if path == "/api/filter" and method == "PUT":
+                status, payload = await self._update_filter(
+                    reader,
+                    headers,
+                )
+                await self._send_json(writer, status, payload)
+                return
+
+            # ----------------------------------------------------
             # Reset statistics
             # ----------------------------------------------------
 
@@ -390,6 +420,45 @@ class DNSAPI:
                 await writer.wait_closed()
             except Exception:
                 pass
+
+    # ============================================================
+    # Filter settings
+    # ============================================================
+
+    def _filter_snapshot(self):
+        snapshot = dict(self.dns_server.filters.data)
+        snapshot["writable"] = bool(getattr(config, "ADMIN_TOKEN", ""))
+        return snapshot
+
+    async def _update_filter(self, reader, headers):
+        token = getattr(config, "ADMIN_TOKEN", "")
+
+        if not token:
+            return 403, {"error": "read_only"}
+
+        if headers.get(b"x-admin-token") != token.encode("utf-8"):
+            return 401, {"error": "bad_token"}
+
+        try:
+            length = int(headers.get(b"content-length", b""))
+        except ValueError:
+            return 400, {"error": "length_required"}
+
+        if not 0 < length <= MAX_BODY:
+            return 413, {"error": "bad_length"}
+
+        try:
+            body = await uasyncio.wait_for(
+                reader.readexactly(length),
+                BODY_TIMEOUT_S,
+            )
+            self.dns_server.filters.update(ujson.loads(body))
+        except (ValueError, TypeError, AttributeError) as exc:
+            return 400, {"error": "invalid_settings", "detail": str(exc)}
+        except OSError:
+            return 500, {"error": "save_failed"}
+
+        return 200, self._filter_snapshot()
 
     # ============================================================
     # Snapshots
@@ -678,9 +747,6 @@ class DNSAPI:
             "Content-Type: application/json\r\n"
             f"Content-Length: {len(body)}\r\n"
             "Cache-Control: no-store\r\n"
-            "Access-Control-Allow-Origin: *\r\n"
-            "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
-            "Access-Control-Allow-Headers: Content-Type\r\n"
             "Connection: close\r\n"
             "\r\n"
         )
@@ -709,9 +775,6 @@ class DNSAPI:
 
         headers = (
             f"HTTP/1.1 {status} {reason}\r\n"
-            "Access-Control-Allow-Origin: *\r\n"
-            "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
-            "Access-Control-Allow-Headers: Content-Type\r\n"
             "Content-Length: 0\r\n"
             "Connection: close\r\n"
             "\r\n"
@@ -734,6 +797,9 @@ class DNSAPI:
             200: "OK",
             204: "No Content",
             400: "Bad Request",
+            401: "Unauthorized",
+            403: "Forbidden",
+            413: "Content Too Large",
             404: "Not Found",
             414: "URI Too Long",
             431: "Request Header Fields Too Large",

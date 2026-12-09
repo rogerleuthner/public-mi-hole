@@ -31,8 +31,14 @@ STATIC_IP = StaticIP(
 assert STATIC_IP is not None
 
 DNS_PORT = 53
+# default is cloudflare
+UPSTREAM_IP = "1.1.1.1"
 # monitoring/configuring app runs on port
 HTTP_PORT = 80
 
 DATABASE = "dns_database/dns.db"
 DATABASE_CACHE_SIZE = 1024
+
+# Password for changing filter settings from the dashboard.
+# Left empty, the settings are read-only.
+ADMIN_TOKEN = ""

@@ -4,13 +4,17 @@ import { useEffect, useState } from 'react';
 
 import App from './App';
 import Updater from './updater/Updater';
+import Filtering from './Filtering';
 
 const UPDATER = '#/updater';
+const FILTERING = '#/filtering';
 
 export default function Root() {
   const [hash, setHash] = useState(window.location.hash);
   const showUpdater = hash === UPDATER;
   const [opened, setOpened] = useState(showUpdater);
+  const showFiltering = hash === FILTERING;
+  const [filteringOpened, setFilteringOpened] = useState(showFiltering);
 
   useEffect(() => {
     const onChange = () => setHash(window.location.hash);
@@ -19,13 +23,19 @@ export default function Root() {
   }, []);
 
   if (showUpdater && !opened) setOpened(true);
+  if (showFiltering && !filteringOpened) setFilteringOpened(true);
 
   // The dashboard unmounts when hidden, which stops its polling. The updater
   // stays mounted once opened, so leaving it does not lose a built database
   // or orphan an upload in progress.
   return (
     <>
-      {!showUpdater && <App />}
+      {!showUpdater && !showFiltering && <App />}
+      {filteringOpened && (
+        <div hidden={!showFiltering}>
+          <Filtering active={showFiltering} />
+        </div>
+      )}
       {opened && (
         <div hidden={!showUpdater}>
           <Updater />

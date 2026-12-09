@@ -701,6 +701,10 @@ export default function App() {
             {statusText}
           </span>
 
+          <a className="button" href="#/filtering">
+            Filtering
+          </a>
+
           <a className="button" href="#/updater">
             Update blocklist
           </a>

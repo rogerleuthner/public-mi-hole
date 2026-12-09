@@ -50,6 +50,7 @@ class DNSStats:
         domain,
         client,
         blocked,
+        match=None,
     ):
         """Record a newly received DNS query.
 
@@ -84,7 +85,7 @@ class DNSStats:
             client=client,
             action=action,
             latency_ms=0,
-            match=None,
+            match=match,
         )
 
         return activity_id

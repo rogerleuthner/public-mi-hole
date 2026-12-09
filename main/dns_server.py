@@ -8,19 +8,14 @@ import time
 
 import neopixel
 import uasyncio
-from config import (
-    DATABASE,
-    DATABASE_CACHE_SIZE,
-    DNS_PORT,
-    STATIC_IP,
-)
+from config import DATABASE, DATABASE_CACHE_SIZE, DNS_PORT, STATIC_IP, UPSTREAM_IP
 from dns_database.dnsd import DNSDatabase
 from dns_stats import DNSStats
+from filtering import FilterSettings
 from machine import Pin
 
 BUFFER_SIZE = 1536
 TIMEOUT_MS = 2000
-UPSTREAM_IP = "1.1.1.1"
 UPSTREAM_PORT = DNS_PORT
 
 
@@ -36,8 +31,10 @@ class DNSServer:
         upstream_ip=UPSTREAM_IP,
         upstream_port=UPSTREAM_PORT,
         timeout_ms=TIMEOUT_MS,
+        filters=None,
     ):
         self.db = database
+        self.filters = filters or FilterSettings()
         self.stats = stats
 
         self.listen_ip = listen_ip
@@ -255,9 +252,11 @@ class DNSServer:
         if not domain:
             return
 
-        blocked = self.db.contains_qname_or_parent(
+        blocked, match = self.filters.decide(
+            self.db,
             packet,
-            12,
+            domain,
+            client[0],
         )
 
         if blocked:
@@ -269,6 +268,7 @@ class DNSServer:
             domain,
             client[0],
             blocked,
+            match,
         )
 
         if blocked:
