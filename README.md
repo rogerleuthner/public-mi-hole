@@ -11,7 +11,7 @@
 <p align="center">
 <!--
   <a href="[![Watch it in action](https://img.youtube.com/vi/D5P4xrF4DOM/hqdefault.jpg)](https://youtu.be/D5P4xrF4DOM)">▶ Watch it in action</a> -->
-  <a href="https://youtu.be/yYcTH9yaFu8">▶ Watch it in action</a>
+  <a href="https://youtu.be/YkGxBPMnEGY">▶ Watch it in action</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="#screenshots">▶ See the dashboard</a>
 </p>
